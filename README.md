@@ -33,7 +33,7 @@ drive that is removed or discarded, not a computer that is stolen whole.
     meson setup build --prefix=/usr
     ninja -C build test
 
-`granite-7` and `pantheon-wayland` come from the Orbylis `pantheon-repo`.
+`granite-7` and `pantheon-wayland` come from the Orbylis `orbylis-repo`.
 
     build/src/org.orbylis.installer --self-test   # headless backend self test
     build/src/org.orbylis.installer --test        # non-destructive GUI mode
