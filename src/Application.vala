@@ -19,7 +19,7 @@ public class Installer.App : Gtk.Application {
 
     public App () {
         Object (
-            application_id: "com.oculusdesktop.installer",
+            application_id: "org.orbylis.installer",
             flags: ApplicationFlags.FLAGS_NONE
         );
     }

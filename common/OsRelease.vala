@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  *
  * Operating system detection for existing partitions: parses an os-release file found on a
  * partition and maps it to an icon shown next to that partition in the installer.
@@ -92,7 +92,7 @@ namespace InstallerDaemon.OsRelease {
 
     private string? icon_for_id (string id) {
         switch (id) {
-            case "oculus": return "os-linux-oculus";
+            case "orbylis": return "os-linux-orbylis";
             case "elementary": return "os-linux-elementary";
             case "fedora": return "os-linux-fedora";
             case "ubuntu": return "os-linux-ubuntu";

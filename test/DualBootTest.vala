@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 // The mounted EFI partition of the case that is running
@@ -68,7 +68,7 @@ private void test_finds_windows_and_linux () {
     assert_cmpstr (systems[3].loader, CompareOperator.EQ, "/EFI/ubuntu/shimx64.efi");
     assert_cmpstr (systems[3].filesystem_uuid, CompareOperator.EQ, "ABCD-1234");
 
-    // On the partition Oculus Desktop was installed to, EFI/fedora is Oculus Desktop
+    // On the partition Orbylis Desktop was installed to, EFI/fedora is Orbylis Desktop
     var ours = InstallerDaemon.DualBoot.find_systems (root, "ABCD-1234", true);
     assert_cmpint (ours.length, CompareOperator.EQ, 3);
     foreach (unowned var system in ours) {

@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 /**
@@ -131,7 +131,7 @@ public class Installer.Splash.SplashPainter : Object {
         font.set_absolute_size (34.0 * s * Pango.SCALE);
         layout.set_font_description (font);
         layout.set_markup (
-            "<span weight=\"bold\" foreground=\"#F1F3FA\" letter_spacing=\"%d\">oculus</span>".printf ((int) (0.5 * s * Pango.SCALE))
+            "<span weight=\"bold\" foreground=\"#F1F3FA\" letter_spacing=\"%d\">orbylis</span>".printf ((int) (0.5 * s * Pango.SCALE))
             + "<span weight=\"light\" foreground=\"#A3ABC2\" letter_spacing=\"%d\"> desktop</span>".printf ((int) (0.5 * s * Pango.SCALE)),
             -1
         );

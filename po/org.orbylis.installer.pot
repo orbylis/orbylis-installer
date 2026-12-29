@@ -1,12 +1,12 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the com.oculusdesktop.installer package.
+# This file is distributed under the same license as the org.orbylis.installer package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: com.oculusdesktop.installer\n"
+"Project-Id-Version: org.orbylis.installer\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-05 20:38+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"

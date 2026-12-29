@@ -6,4 +6,4 @@ Requisite=gnome-session-initialized.target
 PartOf=gnome-session-initialized.target
 Before=gnome-session-initialized.target
 
-Wants=com.oculusdesktop.installer.compositor@wayland.service com.oculusdesktop.installer.service
+Wants=org.orbylis.installer.compositor@wayland.service org.orbylis.installer.service

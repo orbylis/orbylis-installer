@@ -1,11 +1,11 @@
 # Hand maintained (scripts/gen-specs.py skips it, see EXPLICIT there): explicit %files, no catch-all globs.
 
-Name:           oculus-installer
+Name:           orbylis-installer
 Version:        27.0
 Release:        %autorelease -b 17
-Summary:        Oculus Desktop installer (bootc backend)
+Summary:        Orbylis Desktop installer (bootc backend)
 License:        GPL-3.0-or-later
-URL:            https://github.com/oculus-desktop/oculus-installer
+URL:            https://github.com/orbylis/orbylis-installer
 # This spec lives in the source repository; the archive is "git archive" of the released commit
 Source0:        %{name}-%{version}.tar.gz
 
@@ -50,17 +50,17 @@ Requires:       btrfs-progs
 Requires:       xfsprogs
 # The partition editor, and the drive type icons. The tools it recommends are needed on the installer medium,
 # which skips weak dependencies.
-Requires:       oculus-settings-disks
+Requires:       orbylis-settings-disks
 Requires:       exfatprogs
 Requires:       ntfsprogs
 Requires:       polkit
 Requires:       gnome-session
-Requires:       oculus-gala
-Requires:       oculus-pantheon-wayland
+Requires:       orbylis-gala
+Requires:       orbylis-pantheon-wayland
 
 %description
-Step by step installer for Oculus Desktop, which originated at elementary OS
-and is now maintained by Oculus. The distinst backend is replaced by a bootc
+Step by step installer for Orbylis Desktop, which originated at elementary OS
+and is now maintained by Orbylis. The distinst backend is replaced by a bootc
 backend: it partitions the target disk (optionally LUKS2 encrypted) and runs
 bootc install to-filesystem from the offline os-image embedded in the Live ISO.
 
@@ -76,51 +76,51 @@ bootc install to-filesystem from the offline os-image embedded in the Live ISO.
 
 %install
 %meson_install
-%find_lang com.oculusdesktop.installer
+%find_lang org.orbylis.installer
 
 %post
-%systemd_post com.oculusdesktop.InstallerDaemon.service
-%systemd_user_post com.oculusdesktop.installer.service com.oculusdesktop.installer.target
+%systemd_post org.orbylis.InstallerDaemon.service
+%systemd_user_post org.orbylis.installer.service org.orbylis.installer.target
 
 %preun
-%systemd_preun com.oculusdesktop.InstallerDaemon.service
-%systemd_user_preun com.oculusdesktop.installer.service com.oculusdesktop.installer.target
+%systemd_preun org.orbylis.InstallerDaemon.service
+%systemd_user_preun org.orbylis.installer.service org.orbylis.installer.target
 
 %postun
-%systemd_postun com.oculusdesktop.InstallerDaemon.service
-%systemd_user_postun com.oculusdesktop.installer.service com.oculusdesktop.installer.target
+%systemd_postun org.orbylis.InstallerDaemon.service
+%systemd_user_postun org.orbylis.installer.service org.orbylis.installer.target
 
-%files -f com.oculusdesktop.installer.lang
+%files -f org.orbylis.installer.lang
 %license COPYING
 %doc README.md
-%{_bindir}/com.oculusdesktop.installer
-%{_bindir}/com.oculusdesktop.installer-daemon
+%{_bindir}/org.orbylis.installer
+%{_bindir}/org.orbylis.installer-daemon
 %{_sysconfdir}/xdg/autostart/org.gnome.SettingsDaemon.MediaKeys-installer.desktop
 %{_sysconfdir}/xdg/autostart/org.gnome.SettingsDaemon.Power-installer.desktop
 %{_sysconfdir}/xdg/autostart/org.gnome.SettingsDaemon.XSettings-installer.desktop
-%{_unitdir}/com.oculusdesktop.InstallerDaemon.service
+%{_unitdir}/org.orbylis.InstallerDaemon.service
 %{_userunitdir}/gnome-session@installer.target.d/session.conf
-%{_userunitdir}/com.oculusdesktop.installer.compositor@wayland.service
-%{_userunitdir}/com.oculusdesktop.installer.service
-%{_userunitdir}/com.oculusdesktop.installer.target
-%{_datadir}/applications/com.oculusdesktop.installer.desktop
-%{_datadir}/dbus-1/system.d/com.oculusdesktop.InstallerDaemon.conf
+%{_userunitdir}/org.orbylis.installer.compositor@wayland.service
+%{_userunitdir}/org.orbylis.installer.service
+%{_userunitdir}/org.orbylis.installer.target
+%{_datadir}/applications/org.orbylis.installer.desktop
+%{_datadir}/dbus-1/system.d/org.orbylis.InstallerDaemon.conf
 %{_datadir}/glib-2.0/schemas/installer-default-settings.gschema.override
 %{_datadir}/gnome-session/sessions/installer.session
-%{_datadir}/icons/hicolor/16x16/apps/com.oculusdesktop.installer.svg
-%{_datadir}/icons/hicolor/16x16@2/apps/com.oculusdesktop.installer.svg
-%{_datadir}/icons/hicolor/24x24/apps/com.oculusdesktop.installer.svg
-%{_datadir}/icons/hicolor/24x24@2/apps/com.oculusdesktop.installer.svg
-%{_datadir}/icons/hicolor/32x32/apps/com.oculusdesktop.installer.svg
-%{_datadir}/icons/hicolor/32x32@2/apps/com.oculusdesktop.installer.svg
-%{_datadir}/icons/hicolor/48x48/apps/com.oculusdesktop.installer.svg
-%{_datadir}/icons/hicolor/48x48@2/apps/com.oculusdesktop.installer.svg
-%{_datadir}/icons/hicolor/64x64/apps/com.oculusdesktop.installer.svg
-%{_datadir}/icons/hicolor/64x64@2/apps/com.oculusdesktop.installer.svg
-%{_datadir}/icons/hicolor/128x128/apps/com.oculusdesktop.installer.svg
-%{_datadir}/icons/hicolor/128x128@2/apps/com.oculusdesktop.installer.svg
-%{_datadir}/metainfo/com.oculusdesktop.installer.metainfo.xml
-%{_datadir}/polkit-1/actions/com.oculusdesktop.installer.policy
+%{_datadir}/icons/hicolor/16x16/apps/org.orbylis.installer.svg
+%{_datadir}/icons/hicolor/16x16@2/apps/org.orbylis.installer.svg
+%{_datadir}/icons/hicolor/24x24/apps/org.orbylis.installer.svg
+%{_datadir}/icons/hicolor/24x24@2/apps/org.orbylis.installer.svg
+%{_datadir}/icons/hicolor/32x32/apps/org.orbylis.installer.svg
+%{_datadir}/icons/hicolor/32x32@2/apps/org.orbylis.installer.svg
+%{_datadir}/icons/hicolor/48x48/apps/org.orbylis.installer.svg
+%{_datadir}/icons/hicolor/48x48@2/apps/org.orbylis.installer.svg
+%{_datadir}/icons/hicolor/64x64/apps/org.orbylis.installer.svg
+%{_datadir}/icons/hicolor/64x64@2/apps/org.orbylis.installer.svg
+%{_datadir}/icons/hicolor/128x128/apps/org.orbylis.installer.svg
+%{_datadir}/icons/hicolor/128x128@2/apps/org.orbylis.installer.svg
+%{_datadir}/metainfo/org.orbylis.installer.metainfo.xml
+%{_datadir}/polkit-1/actions/org.orbylis.installer.policy
 %{_datadir}/wayland-sessions/installer.desktop
 
 %changelog

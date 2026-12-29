@@ -1,0 +1,11 @@
+[Unit]
+Description=Orbylis Desktop Installer Backend
+
+[Service]
+Type=dbus
+Restart=always
+BusName=org.orbylis.InstallerDaemon
+ExecStart=org.orbylis.installer-daemon
+
+[Install]
+WantedBy=multi-user.target

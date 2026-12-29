@@ -133,7 +133,7 @@ public class Installer.MainWindow : Gtk.ApplicationWindow, PantheonWayland.Exten
         });
     }
 
-    /** Oculus Desktop is downloaded while installing, so make sure the device is online first. */
+    /** Orbylis Desktop is downloaded while installing, so make sure the device is online first. */
     private delegate void Continuation ();
 
     private void ensure_network (owned Continuation continue_install) {

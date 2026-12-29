@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Oculus Desktop Project
+ * Copyright 2026 Orbylis Desktop Project
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -85,7 +85,7 @@ namespace InstallerTests {
 
     private InstallerDaemon.Mount mount (string path, string point, InstallerDaemon.FileSystem fs, bool format) {
         return InstallerDaemon.Mount () {
-            partition_path = path, parent_disk = "/dev/oculustest0", mount_point = point, sectors = 100000000,
+            partition_path = path, parent_disk = "/dev/orbylistest0", mount_point = point, sectors = 100000000,
             sector_size = 512, filesystem = fs, flags = format ? InstallerDaemon.MountFlags.FORMAT : 0
         };
     }
@@ -153,13 +153,13 @@ namespace InstallerTests {
     }
 
     private void test_disks_name_other_systems () {
-        put (path_in ("fs/oculustest0p2/etc/os-release"), "ID=fedora\nPRETTY_NAME=\"Fedora Linux 45\"\nID_LIKE=\"rhel\"\n");
-        put (path_in ("fs/oculustest0p3/root/ostree/deploy/default/deploy/abc.0/usr/lib/os-release"),
-             "ID=oculus\nPRETTY_NAME=\"Oculus\"\n");
-        put (path_in ("fs/oculustest0p4/Windows/System32/kernel32.dll"), "x");
+        put (path_in ("fs/orbylistest0p2/etc/os-release"), "ID=fedora\nPRETTY_NAME=\"Fedora Linux 45\"\nID_LIKE=\"rhel\"\n");
+        put (path_in ("fs/orbylistest0p3/root/ostree/deploy/default/deploy/abc.0/usr/lib/os-release"),
+             "ID=orbylis\nPRETTY_NAME=\"Orbylis\"\n");
+        put (path_in ("fs/orbylistest0p4/Windows/System32/kernel32.dll"), "x");
         // A link out of the probed filesystem must not be followed to the host's own release file
-        DirUtils.create_with_parents (path_in ("fs/oculustest0p6/etc"), 0755);
-        FileUtils.symlink ("/etc/os-release", path_in ("fs/oculustest0p6/etc/os-release"));
+        DirUtils.create_with_parents (path_in ("fs/orbylistest0p6/etc"), 0755);
+        FileUtils.symlink ("/etc/os-release", path_in ("fs/orbylistest0p6/etc/os-release"));
 
         var found = disks (true).physical_disks;
         assert_cmpint (found.length, CompareOperator.EQ, 3);
@@ -167,38 +167,38 @@ namespace InstallerTests {
         assert_cmpstr (parts[0].os_id, CompareOperator.EQ, "");
         assert_cmpstr (parts[1].os_name, CompareOperator.EQ, "Fedora Linux 45");
         assert_cmpstr (parts[1].os_id_like, CompareOperator.EQ, "rhel");
-        assert_cmpstr (parts[2].os_id, CompareOperator.EQ, "oculus");
+        assert_cmpstr (parts[2].os_id, CompareOperator.EQ, "orbylis");
         assert_cmpstr (parts[3].os_name, CompareOperator.EQ, "Windows");
         assert_cmpstr (parts[4].os_id, CompareOperator.EQ, "");
-        assert_true ("mount -o ro,nosuid,nodev,noexec,noload /dev/oculustest0p2" in calls ());
-        assert_true ("mount -t ntfs3 -o ro,nosuid,nodev,noexec /dev/oculustest0p4" in calls ());
+        assert_true ("mount -o ro,nosuid,nodev,noexec,noload /dev/orbylistest0p2" in calls ());
+        assert_true ("mount -t ntfs3 -o ro,nosuid,nodev,noexec /dev/orbylistest0p4" in calls ());
 
         assert_cmpint (disks (false).physical_disks[0].partitions.length, CompareOperator.EQ, 0);
     }
 
     private void test_default_layout () {
         put (path_in ("keymaps/de-nodeadkeys.map.gz"), "x");
-        put (path_in ("policy.json"), "{\"ghcr.io/oculus-desktop/os-image\": []}");
-        put (path_in ("imgref"), "ghcr.io/oculus-desktop/os-image:27.0\n");
+        put (path_in ("policy.json"), "{\"ghcr.io/orbylis/os-image\": []}");
+        put (path_in ("imgref"), "ghcr.io/orbylis/os-image:27.0\n");
 
         var outcome = new Outcome ();
-        assert_null (install (outcome, "/dev/oculustest0", null, {}, false, "", false));
+        assert_null (install (outcome, "/dev/orbylistest0", null, {}, false, "", false));
         assert_false (outcome.failed);
 
         var ran = calls ();
-        assert_true ("sgdisk --zap-all /dev/oculustest0" in ran);
+        assert_true ("sgdisk --zap-all /dev/orbylistest0" in ran);
         assert_true ("--typecode=1:EF00" in ran);
         assert_true ("--typecode=3:8300" in ran);
-        assert_true ("mkfs.fat -F 32 -n EFI /dev/oculustest0p1" in ran);
-        assert_true ("mkfs.btrfs --force --label oculus-root /dev/oculustest0p3" in ran);
-        assert_true ("podman pull ghcr.io/oculus-desktop/os-image:27.0" in ran);
+        assert_true ("mkfs.fat -F 32 -n EFI /dev/orbylistest0p1" in ran);
+        assert_true ("mkfs.btrfs --force --label orbylis-root /dev/orbylistest0p3" in ran);
+        assert_true ("podman pull ghcr.io/orbylis/os-image:27.0" in ran);
         assert_true ("--root-mount-spec UUID=root-uuid-1" in ran);
         assert_true ("--boot-mount-spec UUID=boot-uuid-1" in ran);
         assert_true ("--enforce-container-sigpolicy" in ran);
         assert_false ("rd.luks" in ran);
         // The other EFI partition of the drive is hidden from the boot loader installer and then put back
-        assert_true ("sfdisk --no-reread --force --part-type /dev/oculustest0 5 ebd0a0a2" in ran);
-        assert_true ("sfdisk --no-reread --force --part-type /dev/oculustest0 5 c12a7328" in ran);
+        assert_true ("sfdisk --no-reread --force --part-type /dev/orbylistest0 5 ebd0a0a2" in ran);
+        assert_true ("sfdisk --no-reread --force --part-type /dev/orbylistest0 5 c12a7328" in ran);
 
         var etc = path_in ("sysroot/ostree/deploy/default/deploy/abc123.0/etc/");
         assert_cmpstr (slurp (etc + "locale.conf"), CompareOperator.EQ, "LANG=de_DE.UTF-8\n");
@@ -210,7 +210,7 @@ namespace InstallerTests {
         assert_true ("BBBB-0002" in menu);
         assert_false ("CCCC-0003" in menu);
         assert_true ("LOCAL" in slurp (etc + "adjtime"));
-        assert_false (FileUtils.test (path_in ("sysroot/.oculus-scratch"), FileTest.EXISTS));
+        assert_false (FileUtils.test (path_in ("sysroot/.orbylis-scratch"), FileTest.EXISTS));
     }
 
     private void test_security_chip () {
@@ -219,7 +219,7 @@ namespace InstallerTests {
         FileUtils.remove (path_in ("keymaps/de-nodeadkeys.map.gz"));
 
         var outcome = new Outcome ();
-        assert_null (install (outcome, "/dev/oculustest0", null, {}, true, "", true));
+        assert_null (install (outcome, "/dev/orbylistest0", null, {}, true, "", true));
         assert_false (outcome.failed);
         var ran = calls ();
         assert_true ("cryptsetup luksAddKey" in ran);
@@ -227,7 +227,7 @@ namespace InstallerTests {
         assert_true ("cryptsetup luksRemoveKey" in ran);
         assert_true ("rd.luks.options=11111111-2222-3333-4444-555555555555=tpm2-device=auto" in ran);
         assert_true ("rd.vconsole.keymap=de " in ran);
-        assert_true ("cryptsetup close oculus-root" in ran);
+        assert_true ("cryptsetup close orbylis-root" in ran);
         assert_false (FileUtils.test (path_in ("keys/setup-key"), FileTest.EXISTS));
 
         string? key = null;
@@ -248,29 +248,29 @@ namespace InstallerTests {
 
     private void test_password () {
         var outcome = new Outcome ();
-        assert_null (install (outcome, "/dev/oculustest0", null, {}, true, "correct horse", false));
+        assert_null (install (outcome, "/dev/orbylistest0", null, {}, true, "correct horse", false));
         assert_false (outcome.failed);
         assert_true ("--typecode=3:8309" in calls ());
-        assert_true ("mkfs.btrfs --force --label oculus-root /dev/mapper/oculus-root" in calls ());
+        assert_true ("mkfs.btrfs --force --label orbylis-root /dev/mapper/orbylis-root" in calls ());
         assert_cmpstr (slurp (path_in ("passwords")), CompareOperator.EQ, "correct horse\ncorrect horse\n");
         assert_false ("correct horse" in calls ());
     }
 
     private void test_custom_layout () {
         InstallerDaemon.Mount[] mounts = {
-            mount ("/dev/oculustest0p1", "/boot/efi", InstallerDaemon.FileSystem.FAT32, true),
-            mount ("/dev/oculustest0p2", "/boot", InstallerDaemon.FileSystem.EXT4, true),
-            mount ("/dev/oculustest0p3", "/", InstallerDaemon.FileSystem.XFS, true),
-            mount ("/dev/oculustest0p4", "swap", InstallerDaemon.FileSystem.SWAP, true)
+            mount ("/dev/orbylistest0p1", "/boot/efi", InstallerDaemon.FileSystem.FAT32, true),
+            mount ("/dev/orbylistest0p2", "/boot", InstallerDaemon.FileSystem.EXT4, true),
+            mount ("/dev/orbylistest0p3", "/", InstallerDaemon.FileSystem.XFS, true),
+            mount ("/dev/orbylistest0p4", "swap", InstallerDaemon.FileSystem.SWAP, true)
         };
         var outcome = new Outcome ();
         assert_null (install (outcome, "", mounts, {}, false, "", false));
         assert_false (outcome.failed);
         var ran = calls ();
-        assert_true ("mkfs.fat -F 32 -n EFI /dev/oculustest0p1" in ran);
-        assert_true ("mkfs.ext4 -F -L boot /dev/oculustest0p2" in ran);
-        assert_true ("mkfs.xfs -f -L oculus-root /dev/oculustest0p3" in ran);
-        assert_true ("mkswap --force --label swap /dev/oculustest0p4" in ran);
+        assert_true ("mkfs.fat -F 32 -n EFI /dev/orbylistest0p1" in ran);
+        assert_true ("mkfs.ext4 -F -L boot /dev/orbylistest0p2" in ran);
+        assert_true ("mkfs.xfs -f -L orbylis-root /dev/orbylistest0p3" in ran);
+        assert_true ("mkswap --force --label swap /dev/orbylistest0p4" in ran);
         assert_false ("sgdisk" in ran);
 
         // Encrypting the chosen root
@@ -278,14 +278,14 @@ namespace InstallerTests {
         outcome = new Outcome ();
         assert_null (install (outcome, "", mounts, {}, true, "secret words", false));
         assert_false (outcome.failed);
-        assert_true ("mkfs.xfs -f -L oculus-root /dev/mapper/oculus-root" in calls ());
-        assert_true ("rd.luks.name=11111111-2222-3333-4444-555555555555=oculus-root" in calls ());
+        assert_true ("mkfs.xfs -f -L orbylis-root /dev/mapper/orbylis-root" in calls ());
+        assert_true ("rd.luks.name=11111111-2222-3333-4444-555555555555=orbylis-root" in calls ());
 
         // A root that was encrypted already, and unlocked by the person installing
         reset_machine ();
         mounts[2] = mount ("/dev/mapper/data", "/", InstallerDaemon.FileSystem.BTRFS, false);
         InstallerDaemon.LuksCredentials[] credentials = {
-            InstallerDaemon.LuksCredentials () { device = "/dev/oculustest0p3", pv = "data", password = "x" }
+            InstallerDaemon.LuksCredentials () { device = "/dev/orbylistest0p3", pv = "data", password = "x" }
         };
         outcome = new Outcome ();
         assert_null (install (outcome, "", mounts, credentials, false, "", false));
@@ -303,7 +303,7 @@ namespace InstallerTests {
     private void test_failures () {
         behave ("mkfs.ext4", "echo broken; exit 3");
         var outcome = new Outcome ();
-        assert_null (install (outcome, "/dev/oculustest0", null, {}, false, "", false));
+        assert_null (install (outcome, "/dev/orbylistest0", null, {}, false, "", false));
         assert_true (outcome.failed);
         assert_true ("mkfs.ext4 failed (3): broken" in outcome.log);
         assert_false ("podman" in calls ());
@@ -311,16 +311,16 @@ namespace InstallerTests {
         reset_machine ();
         behave ("podman", "echo 'no space left on device'; exit 125");
         outcome = new Outcome ();
-        assert_null (install (outcome, "/dev/oculustest0", null, {}, true, "pw", false));
+        assert_null (install (outcome, "/dev/orbylistest0", null, {}, true, "pw", false));
         assert_true (outcome.failed);
         assert_true ("Disk space left after the failed download: 1234 MiB" in outcome.log);
         assert_true ("umount --recursive " + path_in ("sysroot") in calls ());
-        assert_true ("cryptsetup close oculus-root" in calls ());
+        assert_true ("cryptsetup close orbylis-root" in calls ());
 
         reset_machine ();
         InstallerDaemon.BootcBackend.REQUIRED_FREE_MIB = uint64.MAX / 2;
         outcome = new Outcome ();
-        assert_null (install (outcome, "/dev/oculustest0", null, {}, false, "", false));
+        assert_null (install (outcome, "/dev/orbylistest0", null, {}, false, "", false));
         InstallerDaemon.BootcBackend.REQUIRED_FREE_MIB = 1;
         assert_true (outcome.failed);
         assert_true ("Not enough space" in outcome.log);
@@ -330,7 +330,7 @@ namespace InstallerTests {
         reset_machine ();
         behave ("podman", """[ "$1" = run ] && mkdir -p "$FAKE/sysroot/boot"; rm -rf "$FAKE/sysroot/ostree" """);
         outcome = new Outcome ();
-        assert_null (install (outcome, "/dev/oculustest0", null, {}, false, "", false));
+        assert_null (install (outcome, "/dev/orbylistest0", null, {}, false, "", false));
         assert_false (outcome.failed);
         assert_true ("Could not locate the deployment" in outcome.log);
         assert_true ("Could not add other systems" in outcome.log);
@@ -346,36 +346,36 @@ namespace InstallerTests {
 
     private void test_refusals () {
         polkit.allow = false;
-        refused ("Not authorized", "/dev/oculustest0", null, false, "", false);
-        assert_cmpstr (polkit.asked, CompareOperator.EQ, "com.oculusdesktop.installer.install");
+        refused ("Not authorized", "/dev/orbylistest0", null, false, "", false);
+        assert_cmpstr (polkit.asked, CompareOperator.EQ, "org.orbylis.installer.install");
         polkit.allow = true;
 
         DirUtils.remove (path_in ("firmware"));
-        refused ("requires UEFI", "/dev/oculustest0", null, false, "", false);
+        refused ("requires UEFI", "/dev/orbylistest0", null, false, "", false);
         DirUtils.create (path_in ("firmware"), 0700);
 
         behave ("curl", "exit 6");
-        refused ("no internet connection", "/dev/oculustest0", null, false, "", false);
+        refused ("no internet connection", "/dev/orbylistest0", null, false, "", false);
         reset_machine ();
 
         refused ("Invalid disk path", "/etc/passwd", null, false, "", false);
         refused ("Invalid disk path", "/dev/../sda", null, false, "", false);
-        refused ("not a disk that can be installed to", "/dev/oculusother", null, false, "", false);
-        refused ("password is required", "/dev/oculustest0", null, true, "", false);
+        refused ("not a disk that can be installed to", "/dev/orbylisother", null, false, "", false);
+        refused ("password is required", "/dev/orbylistest0", null, true, "", false);
         secure_boot (false);
-        refused ("needs a TPM", "/dev/oculustest0", null, true, "", true);
+        refused ("needs a TPM", "/dev/orbylistest0", null, true, "", true);
 
-        var efi = mount ("/dev/oculustest0p1", "/boot/efi", InstallerDaemon.FileSystem.FAT32, false);
-        var boot = mount ("/dev/oculustest0p2", "/boot", InstallerDaemon.FileSystem.EXT4, false);
-        var rootfs = mount ("/dev/oculustest0p3", "/", InstallerDaemon.FileSystem.BTRFS, true);
+        var efi = mount ("/dev/orbylistest0p1", "/boot/efi", InstallerDaemon.FileSystem.FAT32, false);
+        var boot = mount ("/dev/orbylistest0p2", "/boot", InstallerDaemon.FileSystem.EXT4, false);
+        var rootfs = mount ("/dev/orbylistest0p3", "/", InstallerDaemon.FileSystem.BTRFS, true);
         refused ("Invalid partition path", "", { mount ("/tmp/x", "/", InstallerDaemon.FileSystem.BTRFS, true) }, false, "", false);
-        refused ("must be btrfs, xfs or ext4", "", { efi, mount ("/dev/oculustest0p3", "/", InstallerDaemon.FileSystem.NTFS, false) }, false, "", false);
-        refused ("must be FAT32", "", { rootfs, mount ("/dev/oculustest0p1", "/boot/efi", InstallerDaemon.FileSystem.EXT4, false) }, false, "", false);
-        refused ("only /, /boot and /boot/efi", "", { efi, rootfs, mount ("/dev/oculustest0p4", "/home", InstallerDaemon.FileSystem.EXT4, false) }, false, "", false);
+        refused ("must be btrfs, xfs or ext4", "", { efi, mount ("/dev/orbylistest0p3", "/", InstallerDaemon.FileSystem.NTFS, false) }, false, "", false);
+        refused ("must be FAT32", "", { rootfs, mount ("/dev/orbylistest0p1", "/boot/efi", InstallerDaemon.FileSystem.EXT4, false) }, false, "", false);
+        refused ("only /, /boot and /boot/efi", "", { efi, rootfs, mount ("/dev/orbylistest0p4", "/home", InstallerDaemon.FileSystem.EXT4, false) }, false, "", false);
         refused ("are required", "", { rootfs }, false, "", false);
         refused ("requires an unencrypted /boot", "", { efi, mount ("/dev/mapper/data", "/", InstallerDaemon.FileSystem.BTRFS, false) }, false, "", false);
         refused ("needs a separate /boot", "", { efi, rootfs }, true, "pw", false);
-        refused ("that is formatted", "", { efi, boot, mount ("/dev/oculustest0p3", "/", InstallerDaemon.FileSystem.BTRFS, false) }, true, "pw", false);
+        refused ("that is formatted", "", { efi, boot, mount ("/dev/orbylistest0p3", "/", InstallerDaemon.FileSystem.BTRFS, false) }, true, "pw", false);
         behave ("blockdev", "echo 1000000000");
         refused ("at least 28 GiB", "", { efi, rootfs }, false, "", false);
         assert_false ("wipefs" in calls ());
@@ -384,7 +384,7 @@ namespace InstallerTests {
     private void test_busy () {
         behave ("podman", "[ \"$1\" = pull ] && while [ ! -f \"$FAKE/go\" ]; do sleep 0.05; done");
         bool started = false;
-        daemon ().install_with_default_disk_layout.begin (config (), "/dev/oculustest0", false, "", false, (obj, res) => {
+        daemon ().install_with_default_disk_layout.begin (config (), "/dev/orbylistest0", false, "", false, (obj, res) => {
             try {
                 daemon ().install_with_default_disk_layout.end (res);
             } catch (Error e) {
@@ -394,7 +394,7 @@ namespace InstallerTests {
         });
         wait_until (() => started && "podman pull" in calls (), "the download");
 
-        refused ("already running", "/dev/oculustest0", null, false, "", false);
+        refused ("already running", "/dev/orbylistest0", null, false, "", false);
         // Disks are not probed while installing
         var mounted = calls ().split ("\nmount -o ro").length;
         disks (true);
@@ -424,7 +424,7 @@ namespace InstallerTests {
         assert_cmpint (decrypt ("/etc/shadow", "data", "x"), CompareOperator.EQ, 6);
         assert_cmpint (decrypt ("/dev/null", "../data", "x"), CompareOperator.EQ, 6);
         assert_cmpint (decrypt ("/dev/null", "data", ""), CompareOperator.EQ, 3);
-        assert_cmpint (decrypt ("/dev/oculusabsent", "data", "x"), CompareOperator.EQ, 6);
+        assert_cmpint (decrypt ("/dev/orbylisabsent", "data", "x"), CompareOperator.EQ, 6);
         assert_cmpstr (calls (), CompareOperator.EQ, "");
         assert_cmpint (decrypt ("/dev/null", "data", "open sesame"), CompareOperator.EQ, 0);
         assert_true ("cryptsetup open --type luks --key-file=- /dev/null data" in calls ());

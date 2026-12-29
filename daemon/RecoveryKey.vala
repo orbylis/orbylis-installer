@@ -1,12 +1,12 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 /* Recovery keys of English words, the same as os-image's recovery_words.py makes: as hard to guess as systemd's
  * 256 bit letter keys, and possible to type. The word list comes with the OS. */
 namespace RecoveryKey {
-    public const string WORDLIST = "/usr/share/oculus/wordlist/eff_large_wordlist.txt";
+    public const string WORDLIST = "/usr/share/orbylis/wordlist/eff_large_wordlist.txt";
     /* 20 words from 7776 are 258 bits */
     private const int WORDS = 20;
     private const int LIST_LENGTH = 7776;

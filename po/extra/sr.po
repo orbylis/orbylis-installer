@@ -20,22 +20,22 @@ msgid "Installer"
 msgstr "Инсталирајте „elementary“ ОС"
 
 #: data/installer.metainfo.xml.in:10
-#: data/com.oculusdesktop.installer.desktop.in:2
-msgid "Install Oculus Desktop"
+#: data/org.orbylis.installer.desktop.in:2
+msgid "Install Orbylis Desktop"
 msgstr ""
 
 #: data/installer.metainfo.xml.in:12
 msgid ""
-"Step by step installer for Oculus Desktop. It deploys the Oculus Desktop "
+"Step by step installer for Orbylis Desktop. It deploys the Orbylis Desktop "
 "bootc image to your disk, with optional LUKS2 disk encryption, and the "
-"system keeps updating from the Oculus Desktop image registry afterwards."
+"system keeps updating from the Orbylis Desktop image registry afterwards."
 msgstr ""
 
 #: data/installer.metainfo.xml.in:13
 msgid "Based on upstream work by elementary, Inc."
 msgstr ""
 
-#: data/com.oculusdesktop.installer.desktop.in:3
+#: data/org.orbylis.installer.desktop.in:3
 msgid "Install the system"
 msgstr "Инсталирајте систем"
 

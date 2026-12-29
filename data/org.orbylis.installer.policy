@@ -2,13 +2,13 @@
 <!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
  "http://www.freedesktop.org/standards/PolicyKit/1.0/policyconfig.dtd">
 <policyconfig>
-  <vendor>Oculus Desktop Project</vendor>
-  <vendor_url>https://oculusdesktop.com/</vendor_url>
+  <vendor>Orbylis Desktop Project</vendor>
+  <vendor_url>https://orbylis.org/</vendor_url>
 
-  <action id="com.oculusdesktop.installer.install">
-    <description>Install Oculus Desktop</description>
-    <message>Authentication is required to partition drives and install Oculus Desktop</message>
-    <icon_name>com.oculusdesktop.installer</icon_name>
+  <action id="org.orbylis.installer.install">
+    <description>Install Orbylis Desktop</description>
+    <message>Authentication is required to partition drives and install Orbylis Desktop</message>
+    <icon_name>org.orbylis.installer</icon_name>
     <defaults>
       <allow_any>no</allow_any>
       <allow_inactive>no</allow_inactive>

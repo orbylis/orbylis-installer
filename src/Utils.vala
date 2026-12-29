@@ -83,7 +83,7 @@ namespace Utils {
         if (Installer.App.test_mode) {
             critical (_("Test mode switch user"));
         } else {
-            // This touches the file `/run/oculus-live/demo-mode`, which signals to the greeter that the next session it launches
+            // This touches the file `/run/orbylis-live/demo-mode`, which signals to the greeter that the next session it launches
             // should be the live (demo) session. If this file doesn't exist, it just relaunches the installer session
             Installer.Daemon.get_default ().trigger_demo_mode.begin ((obj, res) => {
                 try {
@@ -271,14 +271,14 @@ namespace Utils {
     }
 
     public static string get_hostname () {
-        string hostname = get_ubiquity_compatible_hostname () ?? ("oculus-desktop" + "-" + get_chassis ());
+        string hostname = get_ubiquity_compatible_hostname () ?? ("orbylis-desktop" + "-" + get_chassis ());
         hostname += "-" + get_machine_id ().substring (0, 8);
 
         // If the automatic hostname logic fails in some way, it's possible we may generate an invalid
         // hostname. We could fix this by trimming traling/leading hyphens or other invalid characters.
         // But it's probably a bad hostname anyway, so just fallback
         if (!hostname_is_valid (hostname)) {
-            hostname = "oculus-desktop";
+            hostname = "orbylis-desktop";
         }
 
         return hostname;

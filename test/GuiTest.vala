@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Oculus Desktop Project
+ * Copyright 2026 Orbylis Desktop Project
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -154,13 +154,13 @@ namespace InstallerTests {
         wait_until (() => widgets (disks, typeof (Installer.DiskButton)).length == 3, "the drives");
         var buttons = widgets (disks, typeof (Installer.DiskButton));
         var drive = (Installer.DiskButton) buttons[0];
-        assert_cmpstr (drive.icon_name, CompareOperator.EQ, "oculus-drive-nvme");
+        assert_cmpstr (drive.icon_name, CompareOperator.EQ, "orbylis-drive-nvme");
         assert_cmpstr (((Installer.DiskButton) buttons[1]).icon_name, CompareOperator.EQ, "drive-removable-media-usb");
         // Too small to install to: listed last and not choosable
         assert_cmpstr (((Installer.DiskButton) buttons[2]).icon_name, CompareOperator.EQ, "media-flash");
         assert_false (buttons[2].sensitive);
         drive.active = true;
-        assert_cmpstr (Configuration.get_default ().disk, CompareOperator.EQ, "/dev/oculustest0");
+        assert_cmpstr (Configuration.get_default ().disk, CompareOperator.EQ, "/dev/orbylistest0");
         click (disks, "Next");
     }
 
@@ -245,7 +245,7 @@ namespace InstallerTests {
         click (confirmation, "Erase and Install");
 
         var key = wait_page (window, typeof (RecoveryKeyView));
-        assert_true ("sgdisk --zap-all /dev/oculustest0" in calls ());
+        assert_true ("sgdisk --zap-all /dev/orbylistest0" in calls ());
         assert_true ("20. word" in text_of (key));
         var proceed = button (key, "Continue");
         assert_false (proceed.sensitive);
@@ -448,12 +448,12 @@ namespace InstallerTests {
     }
 
     private const string PROPOSED = """{"blockdevices":[
- {"name":"oculustest0","path":"/dev/oculustest0","type":"disk","size":100000000000,"model":"Test Disk","tran":"sata","rota":true,"log-sec":512,
+ {"name":"orbylistest0","path":"/dev/orbylistest0","type":"disk","size":100000000000,"model":"Test Disk","tran":"sata","rota":true,"log-sec":512,
   "children":[
-   {"name":"oculustest0p1","path":"/dev/oculustest0p1","type":"part","size":536870912,"fstype":"vfat","start":2048,"partlabel":"Oculus EFI"},
-   {"name":"oculustest0p2","path":"/dev/oculustest0p2","type":"part","size":1073741824,"fstype":"ext4","start":1050624,"partlabel":"Oculus boot"},
-   {"name":"oculustest0p3","path":"/dev/oculustest0p3","type":"part","size":40000000000,"fstype":"btrfs","start":3147776,"partlabel":"Oculus root"},
-   {"name":"oculustest0p7","path":"/dev/null","type":"part","size":1000000000,"fstype":"crypto_LUKS","start":81272776}
+   {"name":"orbylistest0p1","path":"/dev/orbylistest0p1","type":"part","size":536870912,"fstype":"vfat","start":2048,"partlabel":"Orbylis EFI"},
+   {"name":"orbylistest0p2","path":"/dev/orbylistest0p2","type":"part","size":1073741824,"fstype":"ext4","start":1050624,"partlabel":"Orbylis boot"},
+   {"name":"orbylistest0p3","path":"/dev/orbylistest0p3","type":"part","size":40000000000,"fstype":"btrfs","start":3147776,"partlabel":"Orbylis root"},
+   {"name":"orbylistest0p7","path":"/dev/null","type":"part","size":1000000000,"fstype":"crypto_LUKS","start":81272776}
   ]}
 ]}""";
 
@@ -508,7 +508,7 @@ namespace InstallerTests {
         assert_true ("marked to be formatted" in text_of (confirmation));
         click (confirmation, "Install");
         wait_page (window, typeof (SuccessView));
-        assert_true ("mkfs.btrfs --force --label oculus-root /dev/oculustest0p3" in calls ());
+        assert_true ("mkfs.btrfs --force --label orbylis-root /dev/orbylistest0p3" in calls ());
         assert_false ("sgdisk" in calls ());
     }
 
@@ -543,7 +543,7 @@ namespace InstallerTests {
 
     private void test_names () {
         var hostname = Utils.get_hostname ();
-        assert_true (hostname.has_suffix ("-01234567") || hostname == "oculus-desktop");
+        assert_true (hostname.has_suffix ("-01234567") || hostname == "orbylis-desktop");
         assert_cmpstr (LocaleHelper.get_main_country ("de"), CompareOperator.EQ, "DE");
         assert_cmpstr (LocaleHelper.get_main_country ("pt"), CompareOperator.EQ, "PT");
         assert_null (LocaleHelper.get_main_country ("zz"));

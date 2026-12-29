@@ -1,6 +1,6 @@
 /*
  * Copyright 2021 elementary, Inc.
- * Copyright 2026 Oculus Desktop Project
+ * Copyright 2026 Orbylis Desktop Project
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -17,20 +17,20 @@
  */
 
 /**
- * Installer backend for Oculus Desktop. It partitions (and optionally LUKS2-encrypts) the target
+ * Installer backend for Orbylis Desktop. It partitions (and optionally LUKS2-encrypts) the target
  * disk, mounts it at /mnt/sysroot and downloads the release stream image from the registry and deploys it
  * with `bootc install to-filesystem`, leaving the installed system tracking that same image.
  */
 [CCode (cname = "ioctl", cheader_filename = "sys/ioctl.h")]
 private extern int ioctl (int descriptor, ulong request, void* argument);
 
-[DBus (name = "com.oculusdesktop.InstallerDaemon")]
+[DBus (name = "org.orbylis.InstallerDaemon")]
 public class InstallerDaemon.BootcBackend : GLib.Object {
     public signal void on_log_message (InstallerDaemon.LogLevel level, string message);
     public signal void on_status (InstallerDaemon.Status status);
     public signal void on_error (InstallerDaemon.Error error);
 
-    private const string POLKIT_ACTION = "com.oculusdesktop.installer.install";
+    private const string POLKIT_ACTION = "org.orbylis.installer.install";
     // The paths are variables so that tests can put a directory of their own in place of the machine
     internal static string SYSROOT = "/mnt/sysroot";
     internal static string EFI_FIRMWARE_DIR = "/sys/firmware/efi";
@@ -42,7 +42,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
     // too small for it) and the directory is deleted once the system is deployed. Measured with os-image:latest
     // (Dec 2026): 4.2 GB compressed, 9.7 GB unpacked, 9.5 GiB deployed; the pull peaked at 13.7 GiB. Swap is zram
     // (zram-generator-defaults in the os-image), as on Fedora Workstation.
-    private const string SCRATCH_NAME = "/.oculus-scratch";
+    private const string SCRATCH_NAME = "/.orbylis-scratch";
     private const string ESP_TYPE_GUID = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b";
     private const string BASIC_DATA_TYPE_GUID = "ebd0a0a2-b9e5-4433-87c0-68b6b72699c7";
 
@@ -50,13 +50,13 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
     private const uint64 ROOT_MIN_MIB = 28672;
     internal static uint64 REQUIRED_FREE_MIB = 24576;
     internal static string SIGNATURE_POLICY = "/etc/containers/policy.json";
-    internal static string IMGREF_FILE = "/usr/lib/oculus-installer/imgref";
-    private const string ROOT_MAPPER = "oculus-root";
-    internal static string DEMO_MODE_FILE = "/run/oculus-live/demo-mode";
+    internal static string IMGREF_FILE = "/usr/lib/orbylis-installer/imgref";
+    private const string ROOT_MAPPER = "orbylis-root";
+    internal static string DEMO_MODE_FILE = "/run/orbylis-live/demo-mode";
     private const uint64 EFI_MIB = 512;
     private const uint64 BOOT_MIB = 1024;
     internal static string SECURE_BOOT_VAR = "/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c";
-    internal static string KEY_DIR = "/run/oculus-installer";
+    internal static string KEY_DIR = "/run/orbylis-installer";
     private const ulong IOC_OPAL_GET_STATUS = 0x800870ECUL;
     private const uint32 OPAL_FL_SUPPORTED = 0x1;
     private const uint32 OPAL_FL_LOCKING_ENABLED = 0x4;
@@ -156,7 +156,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
             return;
         }
 
-        string? dir = GLib.DirUtils.mkdtemp (GLib.Path.build_filename (GLib.Environment.get_tmp_dir (), "oculus-os-probe-XXXXXX"));
+        string? dir = GLib.DirUtils.mkdtemp (GLib.Path.build_filename (GLib.Environment.get_tmp_dir (), "orbylis-os-probe-XXXXXX"));
         if (dir == null) {
             return;
         }
@@ -452,7 +452,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         );
 
         if (!reply.get_child_value (0).get_child_value (0).get_boolean ()) {
-            throw new GLib.IOError.PERMISSION_DENIED ("Not authorized to install Oculus Desktop");
+            throw new GLib.IOError.PERMISSION_DENIED ("Not authorized to install Orbylis Desktop");
         }
     }
 
@@ -462,12 +462,12 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         }
 
         if (bootloader_detect () != InstallerDaemon.PartitionTable.GPT) {
-            throw new GLib.IOError.NOT_SUPPORTED ("Oculus Desktop requires UEFI firmware");
+            throw new GLib.IOError.NOT_SUPPORTED ("Orbylis Desktop requires UEFI firmware");
         }
 
         string ignored;
         if (run ({ "curl", "--silent", "--output", "/dev/null", "--max-time", "10", "https://ghcr.io/v2/" }, null, out ignored) != 0) {
-            throw new GLib.IOError.HOST_UNREACHABLE ("Oculus Desktop is downloaded while it installs, but there is no internet connection. Connect to a network and try again.");
+            throw new GLib.IOError.HOST_UNREACHABLE ("Orbylis Desktop is downloaded while it installs, but there is no internet connection. Connect to a network and try again.");
         }
     }
 
@@ -574,7 +574,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         installing = true;
         recovery_key = "";
 
-        new Thread<void*> ("oculus-install", () => {
+        new Thread<void*> ("orbylis-install", () => {
             Step step = Step.PARTITION;
             try {
                 func ();
@@ -649,7 +649,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
             root_device = "/dev/mapper/" + ROOT_MAPPER;
         }
 
-        run_checked ({ "mkfs.btrfs", "--force", "--label", "oculus-root", root_device });
+        run_checked ({ "mkfs.btrfs", "--force", "--label", "orbylis-root", root_device });
         emit_status (Step.PARTITION, 80);
 
         mount_sysroot (root_device, boot, efi);
@@ -752,7 +752,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
             // Marked, so that it is known to be words and no swap is offered for it
             run_checked (
                 { "cryptsetup", "token", "import", device },
-                "{\"type\": \"oculus-recovery\", \"keyslots\": [\"1\"]}"
+                "{\"type\": \"orbylis-recovery\", \"keyslots\": [\"1\"]}"
             );
             recovery_key = words;
 
@@ -905,7 +905,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
     }
 
     private void format (string path, FileSystem fs, string mount_point) throws GLib.Error {
-        string label = mount_point == "/" ? "oculus-root" : (mount_point == "/boot" ? "boot" : "EFI");
+        string label = mount_point == "/" ? "orbylis-root" : (mount_point == "/boot" ? "boot" : "EFI");
         run_checked ({ "wipefs", "--all", "--force", path });
         switch (fs) {
             case FileSystem.BTRFS:
@@ -957,7 +957,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
             return false;
         }
 
-        return contents.contains ("\"ghcr.io/oculus-desktop/os-image\"");
+        return contents.contains ("\"ghcr.io/orbylis/os-image\"");
     }
 
     private void deploy (InstallConfig config, LuksSpec[] luks) throws GLib.Error {
@@ -1212,7 +1212,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
                     continue;
                 }
 
-                string dir = GLib.DirUtils.make_tmp ("oculus-esp-XXXXXX");
+                string dir = GLib.DirUtils.make_tmp ("orbylis-esp-XXXXXX");
                 string ignored;
                 if (run ({ "mount", "-o", "ro,nosuid,nodev,noexec", match.fetch (1), dir }, null, out ignored) == 0) {
                     foreach (var system in DualBoot.find_systems (dir, match.fetch (3), match.fetch (3) == ours)) {

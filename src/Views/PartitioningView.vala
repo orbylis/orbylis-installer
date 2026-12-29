@@ -185,7 +185,7 @@ public class Installer.PartitioningView : AbstractInstallerView {
     }
 
     /* The names the Disks page gives the partitions of a layout made for installing */
-    private const string[] PROPOSED_NAMES = { "Oculus EFI", "Oculus boot", "Oculus root" };
+    private const string[] PROPOSED_NAMES = { "Orbylis EFI", "Orbylis boot", "Orbylis root" };
     private const string[] PROPOSED_MOUNTS = { "/boot/efi", "/boot", "/" };
 
     /*

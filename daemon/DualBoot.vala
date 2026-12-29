@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -20,8 +20,8 @@ namespace InstallerDaemon.DualBoot {
     }
 
     /**
-     * The systems whose loaders are on one mounted EFI partition. On the partition Oculus Desktop was installed
-     * to, EFI/fedora is Oculus Desktop itself.
+     * The systems whose loaders are on one mounted EFI partition. On the partition Orbylis Desktop was installed
+     * to, EFI/fedora is Orbylis Desktop itself.
      */
     public System[] find_systems (string mount_dir, string filesystem_uuid, bool ours) {
         System[] systems = {};
@@ -52,7 +52,7 @@ namespace InstallerDaemon.DualBoot {
 
     /* The content of GRUB's custom.cfg, which also keeps the menu up long enough to pick from it */
     public string menu_config (System[] systems) {
-        var config = new StringBuilder ("# Written by the Oculus Desktop installer\nset timeout_style=menu\nset timeout=5\n");
+        var config = new StringBuilder ("# Written by the Orbylis Desktop installer\nset timeout_style=menu\nset timeout=5\n");
         foreach (unowned System system in systems) {
             // The UUID comes from the disk, and this is a script run by the boot loader
             if (!Regex.match_simple ("^[A-Fa-f0-9-]+$", system.filesystem_uuid)) {

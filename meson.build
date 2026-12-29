@@ -1,5 +1,5 @@
 project(
-    'com.oculusdesktop.installer',
+    'org.orbylis.installer',
     'vala', 'c',
     meson_version : '>= 0.56.0',
     version: '27.0'

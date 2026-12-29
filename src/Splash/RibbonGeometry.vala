@@ -1,11 +1,11 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 /**
  * Geometry of the startup splash: three ribbons that start straight, bend, and settle as the three arms of the
- * Oculus logo. No GTK or Cairo in here, so it can be unit tested. All lengths are in "logo units" (the logo's
+ * Orbylis logo. No GTK or Cairo in here, so it can be unit tested. All lengths are in "logo units" (the logo's
  * outer radius is 222).
  */
 namespace Installer.Splash {

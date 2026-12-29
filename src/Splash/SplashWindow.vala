@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 /** A full screen window that plays the ribbon animation, then hands over to the installer. */
@@ -13,8 +13,8 @@ public class Installer.Splash.SplashWindow : Gtk.Window {
     construct {
         decorated = false;
         fullscreened = true;
-        title = "Oculus Desktop";
-        add_css_class ("oculus-splash");
+        title = "Orbylis Desktop";
+        add_css_class ("orbylis-splash");
 
         area = new SplashArea ();
         child = area;

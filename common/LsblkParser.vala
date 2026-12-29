@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 /**
@@ -252,7 +252,7 @@ namespace InstallerDaemon.Lsblk {
 }""";
 
     /**
-     * Headless self test used by `com.oculusdesktop.installer --self-test` and the unit tests.
+     * Headless self test used by `org.orbylis.installer --self-test` and the unit tests.
      * Returns an error message, or null when everything is fine.
      */
     public string? self_test () {

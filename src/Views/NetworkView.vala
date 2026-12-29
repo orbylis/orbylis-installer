@@ -1,10 +1,10 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 /**
- * Lets the user get online before installing, since Oculus Desktop is downloaded while it installs.
+ * Lets the user get online before installing, since Orbylis Desktop is downloaded while it installs.
  * Wired connections need no setup (NetworkManager brings them up); this view mainly lists Wi-Fi networks
  * and connects to one through NetworkManager.
  */

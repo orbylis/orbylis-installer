@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Oculus Desktop Project
+ * Copyright 2026 Orbylis Desktop Project
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -217,12 +217,12 @@ namespace InstallerTests {
         backend = new InstallerDaemon.BootcBackend ();
         backend_service.run (() => {
             try {
-                backend_service.connection.register_object ("/com/oculusdesktop/InstallerDaemon", backend);
+                backend_service.connection.register_object ("/org/orbylis/InstallerDaemon", backend);
             } catch (IOError e) {
                 error (e.message);
             }
         });
-        backend_service.own ("com.oculusdesktop.InstallerDaemon");
+        backend_service.own ("org.orbylis.InstallerDaemon");
     }
 
     private const string[] PROGRAMS = {
@@ -256,12 +256,12 @@ exit 0
     *--json*) cat "$FAKE/disks.json" ;;
     *PATH,PKNAME,PARTN,PARTTYPE*) cat "$FAKE/partn" ;;
     *PATH,PKNAME,UUID,PARTTYPE*) cat "$FAKE/uuids" ;;
-    *"--output PKNAME"*) echo /dev/oculusmedium ;;
-    *"--output PATH "*) printf '/dev/oculustest0\n/dev/oculustest0p1\n' ;;
+    *"--output PKNAME"*) echo /dev/orbylismedium ;;
+    *"--output PATH "*) printf '/dev/orbylistest0\n/dev/orbylistest0p1\n' ;;
 esac""");
         behave ("findmnt", """case "$*" in
-    *initramfs*) echo /dev/oculusmedium1 ;;
-    *"SOURCE $FAKE/sysroot/boot/efi") echo /dev/oculustest0p1 ;;
+    *initramfs*) echo /dev/orbylismedium1 ;;
+    *"SOURCE $FAKE/sysroot/boot/efi") echo /dev/orbylistest0p1 ;;
     *"$FAKE/sysroot/boot/efi") echo AAAA-0001 ;;
     *"$FAKE/sysroot/boot") echo boot-uuid-1 ;;
     *) echo root-uuid-1 ;;
@@ -270,11 +270,11 @@ esac""");
         behave ("mount", """eval dir=\${$#}
 eval dev=\${$(($# - 1))}
 case "$dir" in
-    */oculus-os-probe-*|*/oculus-esp-*) [ -d "$FAKE/fs/${dev##*/}" ] && cp -a "$FAKE/fs/${dev##*/}/." "$dir/" ;;
+    */orbylis-os-probe-*|*/orbylis-esp-*) [ -d "$FAKE/fs/${dev##*/}" ] && cp -a "$FAKE/fs/${dev##*/}/." "$dir/" ;;
 esac""");
         behave ("umount", """eval dir=\${$#}
 case "$dir" in
-    */oculus-os-probe-*|*/oculus-esp-*) find "$dir" -mindepth 1 -delete ;;
+    */orbylis-os-probe-*|*/orbylis-esp-*) find "$dir" -mindepth 1 -delete ;;
 esac""");
         behave ("rm", """eval dir=\${$#}
 case "$dir" in "$FAKE"/*) command rm -rf "$dir" ;; *) exit 1 ;; esac""");
@@ -298,30 +298,30 @@ esac""");
         DirUtils.create (path_in ("sysroot"), 0700);
         put (path_in ("disks.json"), DISKS);
         put (path_in ("mapper.json"), """{"blockdevices":[{"name":"data","size":1048576,"log-sec":512,"fstype":"ext4"}]}""");
-        put (path_in ("partn"), """PATH="/dev/oculustest0p1" PKNAME="/dev/oculustest0" PARTN="1" PARTTYPE="c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
-PATH="/dev/oculustest0p5" PKNAME="/dev/oculustest0" PARTN="5" PARTTYPE="C12A7328-F81F-11D2-BA4B-00A0C93EC93B"
+        put (path_in ("partn"), """PATH="/dev/orbylistest0p1" PKNAME="/dev/orbylistest0" PARTN="1" PARTTYPE="c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
+PATH="/dev/orbylistest0p5" PKNAME="/dev/orbylistest0" PARTN="5" PARTTYPE="C12A7328-F81F-11D2-BA4B-00A0C93EC93B"
 """);
-        put (path_in ("uuids"), """PATH="/dev/oculustest1p1" PKNAME="/dev/oculustest1" UUID="BBBB-0002" PARTTYPE="c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
-PATH="/dev/oculusmedium1" PKNAME="/dev/oculusmedium" UUID="CCCC-0003" PARTTYPE="c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
-PATH="/dev/oculustest0p2" PKNAME="/dev/oculustest0" UUID="DDDD" PARTTYPE="0fc63daf-8483-4772-8e79-3d69d8477de4"
+        put (path_in ("uuids"), """PATH="/dev/orbylistest1p1" PKNAME="/dev/orbylistest1" UUID="BBBB-0002" PARTTYPE="c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
+PATH="/dev/orbylismedium1" PKNAME="/dev/orbylismedium" UUID="CCCC-0003" PARTTYPE="c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
+PATH="/dev/orbylistest0p2" PKNAME="/dev/orbylistest0" UUID="DDDD" PARTTYPE="0fc63daf-8483-4772-8e79-3d69d8477de4"
 """);
-        put (path_in ("fs/oculustest1p1/EFI/Microsoft/Boot/bootmgfw.efi"), "windows");
+        put (path_in ("fs/orbylistest1p1/EFI/Microsoft/Boot/bootmgfw.efi"), "windows");
         polkit.allow = true;
     }
 
     /* A blank 100 GB disk, one with other systems, and one too small to install to */
     public const string DISKS = """{"blockdevices":[
- {"name":"oculustest0","path":"/dev/oculustest0","type":"disk","size":100000000000,"model":"Test Disk","tran":"nvme","log-sec":512,
+ {"name":"orbylistest0","path":"/dev/orbylistest0","type":"disk","size":100000000000,"model":"Test Disk","tran":"nvme","log-sec":512,
   "children":[
-   {"name":"oculustest0p1","path":"/dev/oculustest0p1","type":"part","size":536870912,"fstype":"vfat","start":2048,"log-sec":512},
-   {"name":"oculustest0p2","path":"/dev/oculustest0p2","type":"part","size":30000000000,"fstype":"ext4","start":1050624,"log-sec":512},
-   {"name":"oculustest0p3","path":"/dev/oculustest0p3","type":"part","size":30000000000,"fstype":"btrfs","start":61050624,"log-sec":512},
-   {"name":"oculustest0p4","path":"/dev/oculustest0p4","type":"part","size":1000000000,"fstype":"ntfs","start":121050624,"log-sec":512},
-   {"name":"oculustest0p6","path":"/dev/oculustest0p6","type":"part","size":1000000000,"fstype":"xfs","start":131050624,"log-sec":512},
-   {"name":"oculustest0p7","path":"/dev/null","type":"part","size":1000000000,"fstype":"crypto_LUKS","start":141050624,"log-sec":512}
+   {"name":"orbylistest0p1","path":"/dev/orbylistest0p1","type":"part","size":536870912,"fstype":"vfat","start":2048,"log-sec":512},
+   {"name":"orbylistest0p2","path":"/dev/orbylistest0p2","type":"part","size":30000000000,"fstype":"ext4","start":1050624,"log-sec":512},
+   {"name":"orbylistest0p3","path":"/dev/orbylistest0p3","type":"part","size":30000000000,"fstype":"btrfs","start":61050624,"log-sec":512},
+   {"name":"orbylistest0p4","path":"/dev/orbylistest0p4","type":"part","size":1000000000,"fstype":"ntfs","start":121050624,"log-sec":512},
+   {"name":"orbylistest0p6","path":"/dev/orbylistest0p6","type":"part","size":1000000000,"fstype":"xfs","start":131050624,"log-sec":512},
+   {"name":"orbylistest0p7","path":"/dev/null","type":"part","size":1000000000,"fstype":"crypto_LUKS","start":141050624,"log-sec":512}
   ]},
- {"name":"oculustest1","path":"/dev/oculustest1","type":"disk","size":100000000000,"model":"USB Stick","tran":"usb","rm":true,"log-sec":512},
- {"name":"oculustest2","path":"/dev/oculustest2","type":"disk","size":8000000000,"model":"Small Card","tran":"mmc","rm":true,"log-sec":512}
+ {"name":"orbylistest1","path":"/dev/orbylistest1","type":"disk","size":100000000000,"model":"USB Stick","tran":"usb","rm":true,"log-sec":512},
+ {"name":"orbylistest2","path":"/dev/orbylistest2","type":"disk","size":8000000000,"model":"Small Card","tran":"mmc","rm":true,"log-sec":512}
 ]}""";
 
     /* Every case starts on a machine nothing has happened to yet */

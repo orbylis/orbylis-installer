@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 void parse_check (string contents, string want_id, string want_pretty, string want_like) {
@@ -11,10 +11,10 @@ void parse_check (string contents, string want_id, string want_pretty, string wa
     assert_cmpstr (like, CompareOperator.EQ, want_like);
 }
 
-void test_oculus () {
-    parse_check ("NAME=\"Oculus Desktop\"\nPRETTY_NAME=\"Oculus Desktop 27.0\"\nID=oculus\nID_LIKE=fedora\n",
-        "oculus", "Oculus Desktop 27.0", "fedora");
-    assert_cmpstr (InstallerDaemon.OsRelease.icon_name ("oculus", "fedora"), CompareOperator.EQ, "os-linux-oculus");
+void test_orbylis () {
+    parse_check ("NAME=\"Orbylis Desktop\"\nPRETTY_NAME=\"Orbylis Desktop 27.0\"\nID=orbylis\nID_LIKE=fedora\n",
+        "orbylis", "Orbylis Desktop 27.0", "fedora");
+    assert_cmpstr (InstallerDaemon.OsRelease.icon_name ("orbylis", "fedora"), CompareOperator.EQ, "os-linux-orbylis");
 }
 
 void test_elementary () {
@@ -41,7 +41,7 @@ void test_name_fallback_and_quotes () {
 }
 
 void test_id_validation () {
-    assert_true (InstallerDaemon.OsRelease.is_valid_id ("oculus"));
+    assert_true (InstallerDaemon.OsRelease.is_valid_id ("orbylis"));
     assert_true (InstallerDaemon.OsRelease.is_valid_id ("opensuse-leap"));
     assert_false (InstallerDaemon.OsRelease.is_valid_id (""));
     assert_false (InstallerDaemon.OsRelease.is_valid_id ("bad id"));
@@ -50,7 +50,7 @@ void test_id_validation () {
 
 public int main (string[] args) {
     Test.init (ref args);
-    Test.add_func ("/os-release/oculus", test_oculus);
+    Test.add_func ("/os-release/orbylis", test_orbylis);
     Test.add_func ("/os-release/elementary", test_elementary);
     Test.add_func ("/os-release/fallbacks", test_fallbacks);
     Test.add_func ("/os-release/name-fallback-and-quotes", test_name_fallback_and_quotes);

@@ -31,7 +31,7 @@ public class Installer.DiskView : AbstractInstallerView {
             pixel_size = 128
         };
 
-        var install_badge = new Gtk.Image.from_icon_name ("com.oculusdesktop.installer.emblem-downloads") {
+        var install_badge = new Gtk.Image.from_icon_name ("org.orbylis.installer.emblem-downloads") {
             pixel_size = 64,
             halign = Gtk.Align.END,
             valign = Gtk.Align.END
@@ -104,7 +104,7 @@ public class Installer.DiskView : AbstractInstallerView {
         action_box_end.append (next_button);
     }
 
-    // The same choice as Disks.Drive.icon_name in oculus-settings-disks, which also provides the oculus icons
+    // The same choice as Disks.Drive.icon_name in orbylis-settings-disks, which also provides the orbylis icons
     private static unowned string get_icon_name (InstallerDaemon.Disk disk) {
         if (disk.transport == "mmc" && disk.removable) {
             return "media-flash";
@@ -112,7 +112,7 @@ public class Installer.DiskView : AbstractInstallerView {
 
         if (disk.transport == "usb") {
             // Sticks take their storage with them; disks in USB cases do not
-            return disk.removable ? "drive-removable-media-usb" : "oculus-drive-usb";
+            return disk.removable ? "drive-removable-media-usb" : "orbylis-drive-usb";
         }
 
         if (disk.removable) {
@@ -120,7 +120,7 @@ public class Installer.DiskView : AbstractInstallerView {
         }
 
         if (disk.transport == "nvme") {
-            return "oculus-drive-nvme";
+            return "orbylis-drive-nvme";
         }
 
         return disk.rotational ? "drive-harddisk" : "drive-harddisk-solidstate";

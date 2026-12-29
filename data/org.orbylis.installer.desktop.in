@@ -1,8 +1,8 @@
 [Desktop Entry]
-Name=Install Oculus Desktop
+Name=Install Orbylis Desktop
 Comment=Install the system
 Exec=gnome-session-quit --no-prompt
-Icon=com.oculusdesktop.installer
+Icon=org.orbylis.installer
 Terminal=false
 Type=Application
 StartupNotify=true

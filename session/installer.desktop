@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=Installer
-Comment=This session provides the Oculus Desktop installer experience
+Comment=This session provides the Orbylis Desktop installer experience
 Exec=gnome-session --session=installer
 DesktopNames=Installer
 Type=Application
