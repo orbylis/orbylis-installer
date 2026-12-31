@@ -2,6 +2,7 @@
 <!-- Based on upstream work by elementary, Inc. -->
 <component type="desktop-application">
   <id>org.orbylis.installer</id>
+  <launchable type="desktop-id">org.orbylis.installer.desktop</launchable>
   <translation type="gettext">org.orbylis.installer</translation>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0</project_license>
