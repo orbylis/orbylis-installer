@@ -33,6 +33,7 @@ src_files = files(
     'Views/SuccessView.vala',
     'Widgets/DecryptMenu.vala',
     'Widgets/DescriptionRow.vala',
+    'Widgets/StartupDialog.vala',
     'Widgets/DiskBar.vala',
     'Widgets/DiskGrid.vala',
     'Widgets/InstallTypeGrid.vala',

@@ -57,6 +57,8 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
     private const uint64 BOOT_MIB = 1024;
     internal static string SECURE_BOOT_VAR = "/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c";
     internal static string KEY_DIR = "/run/orbylis-installer";
+    // Security & Privacy's helper, which writes the boot loader's passwords
+    internal static string STARTUP_HELPER = "/usr/libexec/orbylis-startup";
     private const ulong IOC_OPAL_GET_STATUS = 0x800870ECUL;
     private const uint32 OPAL_FL_SUPPORTED = 0x1;
     private const uint32 OPAL_FL_LOCKING_ENABLED = 0x4;
@@ -332,7 +334,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         };
     }
 
-    public void install_with_default_disk_layout (InstallConfig config, string disk, bool encrypt, string encryption_password, bool tpm_unlock, GLib.BusName sender) throws GLib.Error {
+    public void install_with_default_disk_layout (InstallConfig config, string disk, bool encrypt, string encryption_password, bool tpm_unlock, InstallerDaemon.Startup startup, GLib.BusName sender) throws GLib.Error {
         check_authorized (sender);
         check_can_install ();
         validate_disk (disk);
@@ -341,14 +343,16 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
             validate_encryption (encryption_password, tpm_unlock);
         }
 
+        validate_startup (startup, encrypt && tpm_unlock);
+
         start_install (() => {
             LuksSpec[] luks = {};
-            prepare_default_layout (disk, encrypt ? encryption_password : null, encrypt && tpm_unlock, out luks);
-            deploy (config, luks);
+            prepare_default_layout (disk, encrypt ? encryption_password : null, encrypt && tpm_unlock, startup.tpm_pin, out luks);
+            deploy (config, luks, startup);
         });
     }
 
-    public void install_with_custom_disk_layout (InstallConfig config, Mount[] disk_config, LuksCredentials[] credentials, bool encrypt, string encryption_password, bool tpm_unlock, GLib.BusName sender) throws GLib.Error {
+    public void install_with_custom_disk_layout (InstallConfig config, Mount[] disk_config, LuksCredentials[] credentials, bool encrypt, string encryption_password, bool tpm_unlock, InstallerDaemon.Startup startup, GLib.BusName sender) throws GLib.Error {
         check_authorized (sender);
         check_can_install ();
         validate_custom_layout (disk_config);
@@ -357,14 +361,16 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
             validate_encryptable (disk_config);
         }
 
+        validate_startup (startup, encrypt && tpm_unlock);
+
         // The install thread outlives this call, which frees its array arguments: the closure needs its own copies
         Mount[] mounts = disk_config;
         LuksCredentials[] luks_credentials = credentials;
 
         start_install (() => {
             LuksSpec[] luks = {};
-            prepare_custom_layout (mounts, luks_credentials, encrypt ? encryption_password : null, encrypt && tpm_unlock, out luks);
-            deploy (config, luks);
+            prepare_custom_layout (mounts, luks_credentials, encrypt ? encryption_password : null, encrypt && tpm_unlock, startup.tpm_pin, out luks);
+            deploy (config, luks, startup);
         });
     }
 
@@ -405,6 +411,34 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
 
         if (tpm_unlock && !get_tpm_unlock_available ()) {
             throw new GLib.IOError.NOT_SUPPORTED ("Unlocking with the security chip needs a TPM 2.0 and Secure Boot");
+        }
+    }
+
+    /* Checked before anything is touched: the helper would only refuse after the system is installed */
+    private void validate_startup (InstallerDaemon.Startup startup, bool tpm_unlock) throws GLib.Error {
+        if (startup.tpm_pin != "") {
+            if (!tpm_unlock) {
+                throw new GLib.IOError.INVALID_ARGUMENT ("A security chip PIN needs unlocking with the security chip");
+            }
+
+            if (startup.tpm_pin.char_count () < 4) {
+                throw new GLib.IOError.INVALID_ARGUMENT ("The PIN needs at least 4 characters");
+            }
+        }
+
+        foreach (unowned string password in new string[] { startup.boot_password, startup.menu_password }) {
+            if (password == "") {
+                continue;
+            }
+
+            // The boot loader reads the keyboard as US English and types nothing beyond ASCII
+            if (!Regex.match_simple ("\\A[ -~]{4,}\\z", password)) {
+                throw new GLib.IOError.INVALID_ARGUMENT ("A boot password needs at least 4 characters of a US keyboard");
+            }
+
+            if (!GLib.FileUtils.test (STARTUP_HELPER, GLib.FileTest.IS_EXECUTABLE)) {
+                throw new GLib.IOError.NOT_SUPPORTED ("This installer can't set boot passwords");
+            }
         }
     }
 
@@ -598,7 +632,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         });
     }
 
-    private void prepare_default_layout (string disk, string? password, bool tpm_unlock, out LuksSpec[] luks) throws GLib.Error {
+    private void prepare_default_layout (string disk, string? password, bool tpm_unlock, string tpm_pin, out LuksSpec[] luks) throws GLib.Error {
         LuksSpec[] specs = {};
         luks = {};
         emit_status (Step.PARTITION, 0);
@@ -645,7 +679,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
 
         string root_device = root;
         if (password != null) {
-            specs += create_root_container (root, password, tpm_unlock);
+            specs += create_root_container (root, password, tpm_unlock, tpm_pin);
             root_device = "/dev/mapper/" + ROOT_MAPPER;
         }
 
@@ -658,10 +692,10 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
     }
 
     /* Encrypts a partition that will be the root, and leaves it open as ROOT_MAPPER */
-    private LuksSpec create_root_container (string device, string password, bool tpm_unlock) throws GLib.Error {
+    private LuksSpec create_root_container (string device, string password, bool tpm_unlock, string tpm_pin) throws GLib.Error {
         emit_log (LogLevel.INFO, "Creating LUKS2 container on %s".printf (device));
         if (tpm_unlock) {
-            create_tpm_container (device);
+            create_tpm_container (device, tpm_pin);
         } else {
             if (!opal_available (device) || !format_with_passphrase_on_drive (device, password)) {
                 run_checked ({ "cryptsetup", "luksFormat", "--type", "luks2", "--batch-mode", "--key-file=-", device }, password);
@@ -722,9 +756,10 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
 
     /**
      * Creates and opens a LUKS2 container that only the TPM (at startup) and a recovery key can unlock. It is made
-     * with a random key, which is removed again once both are enrolled.
+     * with a random key, which is removed again once both are enrolled. With a PIN, the TPM releases the key only
+     * when it is typed, and limits the guesses.
      */
-    private void create_tpm_container (string device) throws GLib.Error {
+    private void create_tpm_container (string device, string pin) throws GLib.Error {
         GLib.DirUtils.create_with_parents (KEY_DIR, 0700);
         var key_file = GLib.File.new_for_path (KEY_DIR + "/setup-key");
 
@@ -757,7 +792,14 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
             recovery_key = words;
 
             emit_log (LogLevel.INFO, "Binding the drive to the security chip");
-            run_checked ({ "systemd-cryptenroll", "--unlock-key-file=" + path, "--tpm2-device=auto", "--tpm2-pcrs=7", device });
+            string[] enroll = { "systemd-cryptenroll", "--unlock-key-file=" + path, "--tpm2-device=auto", "--tpm2-pcrs=7" };
+            if (pin != "") {
+                // In the environment, never an argument
+                enroll += "--tpm2-with-pin=yes";
+            }
+
+            enroll += device;
+            run_checked (enroll, null, null, pin != "" ? pin : null);
             run_checked ({ "cryptsetup", "luksRemoveKey", "--batch-mode", device, path });
         } finally {
             GLib.FileUtils.unlink (key_file.get_path ());
@@ -843,7 +885,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         }
     }
 
-    private void prepare_custom_layout (Mount[] mounts, LuksCredentials[] credentials, string? password, bool tpm_unlock, out LuksSpec[] luks) throws GLib.Error {
+    private void prepare_custom_layout (Mount[] mounts, LuksCredentials[] credentials, string? password, bool tpm_unlock, string tpm_pin, out LuksSpec[] luks) throws GLib.Error {
         LuksSpec[] specs = {};
         luks = {};
         emit_status (Step.PARTITION, 0);
@@ -866,7 +908,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
             string path = m.partition_path;
             if (m.mount_point == "/" && password != null) {
                 run_checked ({ "wipefs", "--all", "--force", path });
-                specs += create_root_container (path, password, tpm_unlock);
+                specs += create_root_container (path, password, tpm_unlock, tpm_pin);
                 path = "/dev/mapper/" + ROOT_MAPPER;
             }
 
@@ -960,7 +1002,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         return contents.contains ("\"ghcr.io/orbylis/os-image\"");
     }
 
-    private void deploy (InstallConfig config, LuksSpec[] luks) throws GLib.Error {
+    private void deploy (InstallConfig config, LuksSpec[] luks, InstallerDaemon.Startup startup) throws GLib.Error {
         emit_status (Step.EXTRACT, 0);
 
         string root_uuid;
@@ -1043,6 +1085,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         emit_status (Step.CONFIGURE, 0);
         configure_system (config);
         add_boot_menu_entries ();
+        set_boot_passwords (startup);
         emit_status (Step.CONFIGURE, 100);
 
         emit_status (Step.BOOTLOADER, 0);
@@ -1249,6 +1292,21 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         }
     }
 
+    /* Fails the installation if it can't: someone who asked for a password must not get a system without one */
+    private void set_boot_passwords (InstallerDaemon.Startup startup) throws GLib.Error {
+        if (startup.boot_password == "" && startup.menu_password == "") {
+            return;
+        }
+
+        string ignored;
+        run ({ "mount", "-o", "remount,rw", SYSROOT + "/boot" }, null, out ignored);
+        emit_log (LogLevel.INFO, "Setting the boot passwords");
+        run_checked (
+            { STARTUP_HELPER, "install", SYSROOT + "/boot" },
+            "%s\n%s\n".printf (startup.boot_password, startup.menu_password)
+        );
+    }
+
     /* Windows expects the hardware clock to hold local time, and would be hours off with UTC */
     private void keep_local_time () throws GLib.Error {
         string? deployment = find_deployment ();
@@ -1335,14 +1393,19 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
     }
 
     /** Runs a command and captures its output; returns the exit status, or -1 if it could not be run. */
-    private int run (string[] argv, string? input, out string output) {
+    private int run (string[] argv, string? input, out string output, string? new_pin = null) {
         var flags = GLib.SubprocessFlags.STDOUT_PIPE | GLib.SubprocessFlags.STDERR_MERGE;
         if (input != null) {
             flags |= GLib.SubprocessFlags.STDIN_PIPE;
         }
 
         try {
-            var process = new GLib.Subprocess.newv (argv, flags);
+            var launcher = new GLib.SubprocessLauncher (flags);
+            if (new_pin != null) {
+                launcher.setenv ("NEWPIN", new_pin, true);
+            }
+
+            var process = launcher.spawnv (argv);
             process.communicate_utf8 (input, null, out output, null);
             return process.get_if_exited () ? process.get_exit_status () : -1;
         } catch (GLib.Error e) {
@@ -1351,9 +1414,10 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         }
     }
 
-    private void run_checked (string[] argv, string? input = null, out string output = null) throws GLib.Error {
+    private void run_checked (string[] argv, string? input = null, out string output = null,
+                              string? new_pin = null) throws GLib.Error {
         string result;
-        int status = run (argv, input, out result);
+        int status = run (argv, input, out result, new_pin);
         output = result;
         if (status != 0) {
             // Never log the input: it may be a passphrase.

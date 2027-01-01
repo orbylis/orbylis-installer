@@ -79,6 +79,32 @@ namespace InstallerTests {
         found.clicked ();
     }
 
+    /* Chooses a chip PIN and a boot menu password in the dialog the button opens */
+    private void choose_startup (Gtk.Widget view) {
+        click (view, "Starting the Computer…");
+        StartupDialog? dialog = null;
+        wait_until (() => {
+            foreach (unowned var window in Gtk.Window.list_toplevels ()) {
+                if (window is StartupDialog && window.visible) {
+                    dialog = (StartupDialog) window;
+                }
+            }
+            return dialog != null;
+        }, "the startup dialog");
+
+        dialog.require.selected = 2;
+        dialog.secret.text = "2468";
+        assert_false (dialog.apply_button.sensitive);
+        dialog.secret_again.text = "2468";
+        assert_true (dialog.apply_button.sensitive);
+        dialog.menu_check.active = true;
+        dialog.menu_secret.text = "to edit it";
+        assert_false (dialog.apply_button.sensitive);
+        dialog.menu_again.text = "to edit it";
+        dialog.response (Gtk.ResponseType.APPLY);
+        wait_until (() => button (view, "Starting the Computer: Security chip PIN…") != null, "the choice");
+    }
+
     private Gtk.CheckButton choice (Gtk.Widget widget, string text) {
         foreach (unowned var found in widgets (widget, typeof (Gtk.CheckButton))) {
             if (text in text_of (found) || ((Gtk.CheckButton) found).label == text) {
@@ -231,12 +257,19 @@ namespace InstallerTests {
 
         // Changed to the security chip
         wait_page (window, typeof (EncryptView));
+        choose_startup (encrypt);
         tpm.active = true;
         password.text = "";
         assert_false (confirm.sensitive);
         click (encrypt, "Encrypt Drive");
         assert_true (Configuration.get_default ().tpm_unlock);
         assert_null (Configuration.get_default ().encryption_password);
+        assert_cmpstr (Configuration.get_default ().tpm_pin, CompareOperator.EQ, "2468");
+        assert_null (Configuration.get_default ().boot_password);
+        assert_cmpstr (Configuration.get_default ().menu_password, CompareOperator.EQ, "to edit it");
+        // The rest of the run installs without them
+        Configuration.get_default ().tpm_pin = null;
+        Configuration.get_default ().menu_password = null;
 
         confirmation = wait_page (window, typeof (Installer.ConfirmView));
         reset_machine ();

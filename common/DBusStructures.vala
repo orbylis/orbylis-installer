@@ -153,6 +153,13 @@ public struct InstallerDaemon.InstallConfig {
     bool install_drivers;
 }
 
+/* What the computer asks for when it starts; "" for what is not wanted */
+public struct InstallerDaemon.Startup {
+    string boot_password;
+    string menu_password;
+    string tpm_pin;
+}
+
 [Flags]
 public enum InstallerDaemon.MountFlags {
     FORMAT = 1,

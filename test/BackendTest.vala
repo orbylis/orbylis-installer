@@ -45,15 +45,21 @@ namespace InstallerTests {
         };
     }
 
+    private InstallerDaemon.Startup nothing_at_startup () {
+        return InstallerDaemon.Startup () { boot_password = "", menu_password = "", tpm_pin = "" };
+    }
+
     /* Starts an install and waits until it says it is done or that it failed; returns the refusal, if refused */
     private string? install (Outcome outcome, string disk, InstallerDaemon.Mount[]? mounts,
-                             InstallerDaemon.LuksCredentials[] credentials, bool encrypt, string password, bool tpm) {
+                             InstallerDaemon.LuksCredentials[] credentials, bool encrypt, string password, bool tpm,
+                             InstallerDaemon.Startup? chosen = null) {
         current = outcome;
+        var startup = chosen ?? nothing_at_startup ();
 
         string? refusal = null;
         bool replied = false;
         if (mounts == null) {
-            daemon ().install_with_default_disk_layout.begin (config (), disk, encrypt, password, tpm, (obj, res) => {
+            daemon ().install_with_default_disk_layout.begin (config (), disk, encrypt, password, tpm, startup, (obj, res) => {
                 try {
                     daemon ().install_with_default_disk_layout.end (res);
                 } catch (Error e) {
@@ -62,7 +68,7 @@ namespace InstallerTests {
                 replied = true;
             });
         } else {
-            daemon ().install_with_custom_disk_layout.begin (config (), mounts, credentials, encrypt, password, tpm, (obj, res) => {
+            daemon ().install_with_custom_disk_layout.begin (config (), mounts, credentials, encrypt, password, tpm, startup, (obj, res) => {
                 try {
                     daemon ().install_with_custom_disk_layout.end (res);
                 } catch (Error e) {
@@ -336,6 +342,58 @@ namespace InstallerTests {
         assert_true ("Could not add other systems" in outcome.log);
     }
 
+    private void test_security_chip_pin () {
+        secure_boot (true);
+        var chosen = nothing_at_startup ();
+        chosen.tpm_pin = "2468";
+        assert_null (install (new Outcome (), "/dev/orbylistest0", null, {}, true, "", true, chosen));
+        var ran = calls ();
+        assert_true ("--tpm2-pcrs=7 --tpm2-with-pin=yes " in ran);
+        assert_cmpstr (slurp (path_in ("pin")), CompareOperator.EQ, "2468");
+        assert_false ("2468" in ran);
+        assert_false (FileUtils.test (path_in ("startup"), FileTest.EXISTS));
+    }
+
+    private void test_boot_passwords () {
+        var chosen = nothing_at_startup ();
+        chosen.boot_password = "to start it";
+        chosen.menu_password = "to edit it";
+        var outcome = new Outcome ();
+        assert_null (install (outcome, "/dev/orbylistest0", null, {}, false, "", false, chosen));
+        assert_false (outcome.failed);
+        var ran = calls ();
+        assert_true ("orbylis-startup install %s".printf (path_in ("sysroot/boot")) in ran);
+        assert_cmpstr (slurp (path_in ("startup")), CompareOperator.EQ, "to start it\nto edit it\n");
+        assert_false ("to start it" in ran);
+        assert_false ("to start it" in outcome.log);
+
+        // A system that was asked to have a password is not handed over without one
+        reset_machine ();
+        behave ("orbylis-startup", "exit 1");
+        outcome = new Outcome ();
+        assert_null (install (outcome, "/dev/orbylistest0", null, {}, false, "", false, chosen));
+        assert_true (outcome.failed);
+    }
+
+    private void test_startup_refusals () {
+        secure_boot (true);
+        var chosen = nothing_at_startup ();
+        chosen.tpm_pin = "2468";
+        var refusal = install (new Outcome (), "/dev/orbylistest0", null, {}, true, "pw", false, chosen);
+        assert_true ("needs unlocking with the security chip" in refusal);
+        chosen.tpm_pin = "246";
+        refusal = install (new Outcome (), "/dev/orbylistest0", null, {}, true, "", true, chosen);
+        assert_true ("at least 4" in refusal);
+        chosen.tpm_pin = "";
+        foreach (unowned var password in new string[] { "abc", "pässword", "long enough\n" }) {
+            chosen.boot_password = password;
+            refusal = install (new Outcome (), "/dev/orbylistest0", null, {}, false, "", false, chosen);
+            assert_true ("US keyboard" in refusal);
+        }
+
+        assert_false ("wipefs" in calls ());
+    }
+
     private void refused (string because, string disk, InstallerDaemon.Mount[]? mounts, bool encrypt, string password, bool tpm) {
         var refusal = install (new Outcome (), disk, mounts, {}, encrypt, password, tpm);
         assert_nonnull (refusal);
@@ -384,7 +442,7 @@ namespace InstallerTests {
     private void test_busy () {
         behave ("podman", "[ \"$1\" = pull ] && while [ ! -f \"$FAKE/go\" ]; do sleep 0.05; done");
         bool started = false;
-        daemon ().install_with_default_disk_layout.begin (config (), "/dev/orbylistest0", false, "", false, (obj, res) => {
+        daemon ().install_with_default_disk_layout.begin (config (), "/dev/orbylistest0", false, "", false, nothing_at_startup (), (obj, res) => {
             try {
                 daemon ().install_with_default_disk_layout.end (res);
             } catch (Error e) {
@@ -515,6 +573,9 @@ namespace InstallerTests {
         suite.add (new TestCase ("other-systems", set_up_backend, (fixture) => test_disks_name_other_systems (), tear_down_backend));
         suite.add (new TestCase ("default-layout", set_up_backend, (fixture) => test_default_layout (), tear_down_backend));
         suite.add (new TestCase ("security-chip", set_up_backend, (fixture) => test_security_chip (), tear_down_backend));
+        suite.add (new TestCase ("security-chip-pin", set_up_backend, (fixture) => test_security_chip_pin (), tear_down_backend));
+        suite.add (new TestCase ("boot-passwords", set_up_backend, (fixture) => test_boot_passwords (), tear_down_backend));
+        suite.add (new TestCase ("startup-refusals", set_up_backend, (fixture) => test_startup_refusals (), tear_down_backend));
         suite.add (new TestCase ("password", set_up_backend, (fixture) => test_password (), tear_down_backend));
         suite.add (new TestCase ("custom-layout", set_up_backend, (fixture) => test_custom_layout (), tear_down_backend));
         suite.add (new TestCase ("failures", set_up_backend, (fixture) => test_failures (), tear_down_backend));

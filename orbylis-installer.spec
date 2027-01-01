@@ -51,6 +51,8 @@ Requires:       xfsprogs
 # The partition editor, and the drive type icons. The tools it recommends are needed on the installer medium,
 # which skips weak dependencies.
 Requires:       orbylis-settings-disks
+# Writes the boot passwords chosen on the encryption page
+Requires:       /usr/libexec/orbylis-startup
 Requires:       exfatprogs
 Requires:       ntfsprogs
 Requires:       polkit

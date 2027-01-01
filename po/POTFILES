@@ -24,6 +24,7 @@ src/Views/SuccessView.vala
 src/Widgets/DecryptMenu.vala
 src/Widgets/DiskBar.vala
 src/Widgets/DiskGrid.vala
+src/Widgets/StartupDialog.vala
 src/Widgets/InstallTypeGrid.vala
 src/Widgets/PartitionBlock.vala
 src/Widgets/PartitionMenu.vala

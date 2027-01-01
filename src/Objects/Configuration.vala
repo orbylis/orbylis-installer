@@ -34,6 +34,10 @@ public class Configuration : GLib.Object {
     public string? encryption_password { get; set; default = null; }
     // Encrypt without a password: the TPM unlocks the drive, with a recovery key as the fallback
     public bool tpm_unlock { get; set; default = false; }
+    // Asked when the computer starts, all off unless chosen
+    public string? boot_password { get; set; default = null; }
+    public string? menu_password { get; set; default = null; }
+    public string? tpm_pin { get; set; default = null; }
     public string disk { get; set; }
     public Gee.ArrayList<Installer.Mount>? mounts { get; set; default = null; }
     public Gee.ArrayList<InstallerDaemon.LuksCredentials?>? luks { get; set; default = null; }

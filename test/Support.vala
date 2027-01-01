@@ -227,7 +227,7 @@ namespace InstallerTests {
 
     private const string[] PROGRAMS = {
         "blockdev", "cryptsetup", "curl", "df", "espeak", "findmnt", "fstrim", "lsblk", "mkfs.btrfs", "mkfs.ext4",
-        "mkfs.fat", "mkfs.xfs", "mkswap", "mount", "partprobe", "podman", "rm", "setfattr", "sfdisk", "sgdisk", "swapoff",
+        "orbylis-startup", "mkfs.fat", "mkfs.xfs", "mkswap", "mount", "partprobe", "podman", "rm", "setfattr", "sfdisk", "sgdisk", "swapoff",
         "sync", "systemd-analyze", "systemd-cryptenroll", "udevadm", "umount", "wipefs"
     };
 
@@ -293,6 +293,12 @@ esac""");
         echo "Importing"; echo "Deploying container image"; echo "Installing bootloader"; echo "done" ;;
 esac""");
 
+        // Keeps what it was told, which is never in its arguments
+        behave ("orbylis-startup", "cat > \"$FAKE/startup\"");
+        // The PIN comes in the environment
+        behave ("systemd-cryptenroll", "printf '%s' \"$NEWPIN\" > \"$FAKE/pin\"");
+        FileUtils.remove (path_in ("startup"));
+        FileUtils.remove (path_in ("pin"));
         FileUtils.remove (path_in ("passwords"));
         remove_tree (File.new_for_path (path_in ("sysroot")));
         DirUtils.create (path_in ("sysroot"), 0700);
@@ -382,6 +388,7 @@ PATH="/dev/orbylistest0p2" PKNAME="/dev/orbylistest0" UUID="DDDD" PARTTYPE="0fc6
         InstallerDaemon.BootcBackend.DEMO_MODE_FILE = path_in ("run/demo-mode");
         InstallerDaemon.BootcBackend.SECURE_BOOT_VAR = path_in ("secureboot");
         InstallerDaemon.BootcBackend.KEY_DIR = path_in ("keys");
+        InstallerDaemon.BootcBackend.STARTUP_HELPER = path_in ("bin/orbylis-startup");
         InstallerDaemon.BootcBackend.REQUIRED_FREE_MIB = 1;
         Utils.machine_id_path = path_in ("machine-id");
 

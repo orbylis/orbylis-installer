@@ -24,6 +24,9 @@ public class EncryptView : AbstractInstallerView {
     private ValidatedEntry pw_entry;
     private Gtk.CheckButton tpm_check;
     private Gtk.LevelBar pw_levelbar;
+    private Gtk.Button startup_button;
+    // Chosen in the startup dialog; only used with unlocking by the security chip
+    private string? tpm_pin;
 
     private const string SKIP_STRING = _("Don’t Encrypt");
 
@@ -151,6 +154,15 @@ public class EncryptView : AbstractInstallerView {
         content_area.append (tpm_check);
         content_area.append (password_box);
 
+        startup_button = new Gtk.Button () {
+            halign = START
+        };
+        startup_button.clicked.connect (() => ask_startup.begin ());
+        content_area.append (startup_button);
+
+        tpm_pin = Configuration.get_default ().tpm_pin;
+        update_startup_button ();
+
         encrypt_button = new Gtk.Button.with_label (_("Set Encryption Password")) {
             sensitive = false,
             receives_default = true
@@ -176,6 +188,7 @@ public class EncryptView : AbstractInstallerView {
             unowned var configuration = Configuration.get_default ();
             configuration.tpm_unlock = tpm_check.active;
             configuration.encryption_password = tpm_check.active ? null : pw_entry.text;
+            configuration.tpm_pin = tpm_check.active ? tpm_pin : null;
             next_step ();
         });
 
@@ -184,10 +197,16 @@ public class EncryptView : AbstractInstallerView {
             unowned var configuration = Configuration.get_default ();
             configuration.tpm_unlock = false;
             configuration.encryption_password = null;
+            configuration.tpm_pin = null;
             next_step ();
         });
 
         tpm_check.toggled.connect (() => {
+            if (!tpm_check.active) {
+                tpm_pin = null;
+                update_startup_button ();
+            }
+
             password_box.visible = !tpm_check.active;
             // These rows are about the password, and the first would overstate what the security chip protects
             message_box.visible = !tpm_check.active;
@@ -235,11 +254,46 @@ public class EncryptView : AbstractInstallerView {
         message_box.add_controller (key_controller);
     }
 
+    private void update_startup_button () {
+        unowned var configuration = Configuration.get_default ();
+        var start = tpm_pin != null ? _("Security chip PIN") :
+            (configuration.boot_password != null ? _("Boot password") : null);
+        if (start != null) {
+            startup_button.label = _("Starting the Computer: %s…").printf (start);
+        } else if (configuration.menu_password != null) {
+            startup_button.label = _("Starting the Computer: Boot menu password…");
+        } else {
+            startup_button.label = _("Starting the Computer…");
+        }
+    }
+
+    private async void ask_startup () {
+        unowned var configuration = Configuration.get_default ();
+        var dialog = new StartupDialog (can_encrypt && tpm_check.visible, tpm_pin) {
+            transient_for = (Gtk.Window) get_root (),
+            modal = true
+        };
+
+        if (!yield dialog.ask ()) {
+            return;
+        }
+
+        configuration.boot_password = dialog.boot_password;
+        configuration.menu_password = dialog.menu_password;
+        tpm_pin = dialog.tpm_pin;
+        configuration.tpm_pin = tpm_pin;
+        if (tpm_pin != null) {
+            tpm_check.active = true;
+        }
+
+        update_startup_button ();
+    }
+
     private async void offer_tpm_unlock () {
         try {
             tpm_check.visible = yield Installer.Daemon.get_default ().get_tpm_unlock_available ();
             // The default where it works, unless a password is already being typed
-            tpm_check.active = tpm_check.visible && pw_entry.text == "";
+            tpm_check.active = tpm_check.visible && (pw_entry.text == "" || tpm_pin != null);
         } catch (GLib.Error e) {
             debug ("Unlocking with the security chip is not offered: %s", e.message);
         }

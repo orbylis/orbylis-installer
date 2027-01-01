@@ -152,6 +152,12 @@ public class ProgressView : Adw.NavigationPage {
         config.keyboard_layout = current_config.keyboard_layout;
         config.keyboard_variant = current_config.keyboard_variant ?? "";
 
+        var startup = InstallerDaemon.Startup () {
+            boot_password = current_config.boot_password ?? "",
+            menu_password = current_config.menu_password ?? "",
+            tpm_pin = current_config.tpm_unlock ? (current_config.tpm_pin ?? "") : ""
+        };
+
         if (current_config.mounts == null) {
             try {
                 yield daemon.install_with_default_disk_layout (
@@ -159,7 +165,8 @@ public class ProgressView : Adw.NavigationPage {
                     current_config.disk,
                     current_config.tpm_unlock || current_config.encryption_password != null,
                     current_config.encryption_password ?? "",
-                    current_config.tpm_unlock
+                    current_config.tpm_unlock,
+                    startup
                 );
             } catch (Error e) {
                 log_helper.log_func (InstallerDaemon.LogLevel.ERROR, e.message);
@@ -193,7 +200,8 @@ public class ProgressView : Adw.NavigationPage {
                     creds,
                     current_config.tpm_unlock || current_config.encryption_password != null,
                     current_config.encryption_password ?? "",
-                    current_config.tpm_unlock
+                    current_config.tpm_unlock,
+                    startup
                 );
             } catch (Error e) {
                 log_helper.log_func (InstallerDaemon.LogLevel.ERROR, e.message);
